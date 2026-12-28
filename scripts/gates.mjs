@@ -11,10 +11,10 @@ walk(join(root, 'api/src')); walk(join(root, 'web/src'))
 const rel = (file) => relative(root, file).replaceAll('\\', '/')
 const source = new Map(files.map((file) => [file, readFileSync(file, 'utf8')]))
 const add = (id, file, detail = '') => violations.push(`${id} ${rel(file)}${detail}`)
-function run(id, cwd, args) { try { execFileSync('npx', args, { cwd, stdio: 'pipe' }) } catch (error) { const text = `${error.stdout || ''}\n${error.stderr || ''}`; const found = text.match(/[^\n]*(?:src\/|src\\)[^\n]*/g) || [`${cwd}/src`]; for (const line of found) { const hit = line.match(/(?:api|web)[\\/]src[\\/][^:(\s]+/); if (hit) violations.push(`${id} ${hit[0].replaceAll('\\', '/')}`) } } }
-run('G1', join(root, 'api'), ['tsc', '--noEmit']); run('G1', join(root, 'web'), ['tsc', '--noEmit'])
-run('G2', join(root, 'api'), ['eslint', 'src']); run('G2', join(root, 'web'), ['eslint', 'src'])
-if (!fast) run('G3', join(root, 'api'), ['vitest', 'run'])
+function run(id, cwd, bin, args) { try { execFileSync(process.execPath, [join(cwd, bin), ...args], { cwd, stdio: 'pipe' }) } catch (error) { const text = `${error.stdout || ''}\n${error.stderr || ''}`; const found = text.match(/[^\n]*(?:src\/|src\\)[^\n]*/g) || []; const area = relative(root, cwd).replaceAll('\\', '/'); for (const line of found) { const hit = line.match(/(?:api|web)[\\/]src[\\/][^:(\s]+|src[\\/][^:(\s]+/); if (hit) { const path = hit[0].replaceAll('\\', '/'); violations.push(`${id} ${path.startsWith('src/') ? `${area}/${path}` : path}`) } } if (found.length === 0) violations.push(`${id} ${area}/src`) } }
+run('G1', join(root, 'api'), 'node_modules/typescript/bin/tsc', ['--noEmit']); run('G1', join(root, 'web'), 'node_modules/typescript/bin/tsc', ['--noEmit'])
+run('G2', join(root, 'api'), 'node_modules/eslint/bin/eslint.js', ['src']); run('G2', join(root, 'web'), 'node_modules/eslint/bin/eslint.js', ['src'])
+if (!fast) run('G3', join(root, 'api'), 'node_modules/vitest/vitest.mjs', ['run'])
 const imports = new Map()
 for (const [file, text] of source) {
   const specs = [...text.matchAll(/(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g)].map((m) => m[1])
