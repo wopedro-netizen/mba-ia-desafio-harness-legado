@@ -6,5 +6,9 @@
     "down": "node scripts/down.mjs",
     "gates": "node scripts/gates.mjs",
     "gates:fast": "node scripts/gates.mjs --fast"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "knip": "^6.59.0"
   }
 }

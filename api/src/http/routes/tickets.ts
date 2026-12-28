@@ -4,11 +4,13 @@ import { asyncHandler, HttpError } from '../errors'
 import { requireAuth } from '../middlewares/auth'
 import { ticketService, attachmentService, userRepository } from '../../services/runtime'
 import { suggestReply } from '../../integrations/ai-client'
+import type { Ticket } from '../../domain/ticket'
+type ReplyWithAuthor = { id: string; ticketId: string; authorId: string; body: string; createdAt: Date; author: { id: string; name: string; role: string } }
 
 const router = Router()
 const upload = multer({ storage: multer.memoryStorage() })
 
-export function toTicketJson(t: any) {
+function toTicketJson(t: Ticket) {
   return {
     id: t.id,
     title: t.title,
@@ -24,7 +26,7 @@ export function toTicketJson(t: any) {
   }
 }
 
-function toReplyJson(r: any) {
+function toReplyJson(r: ReplyWithAuthor) {
   return {
     id: r.id,
     ticketId: r.ticketId,
@@ -57,6 +59,7 @@ router.get(
   '/:id',
   asyncHandler(async (req, res) => {
     const ticket = await ticketService.getDetails(req.user, req.params.id)
+    if (!ticket) throw new HttpError(404, 'not_found', 'Chamado não encontrado')
     res.json({
       ...toTicketJson(ticket),
       replies: ticket.replies.map(toReplyJson),

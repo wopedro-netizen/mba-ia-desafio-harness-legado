@@ -16,7 +16,7 @@ export type Ticket = {
   updatedAt: string
 }
 
-export type Reply = {
+type Reply = {
   id: string
   ticketId: string
   authorId: string

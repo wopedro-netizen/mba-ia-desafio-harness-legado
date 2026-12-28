@@ -2,7 +2,7 @@ import { webEnv } from '../config/env'
 
 const API_URL = webEnv.apiUrl
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,

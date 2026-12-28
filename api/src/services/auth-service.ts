@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 import { UserRepository } from '../repositories/user-repository'
+import type { User } from '@prisma/client'
 
 export class EmailTakenError extends Error {}
 export class InvalidCredentialsError extends Error {}
@@ -16,7 +17,7 @@ export const loginSchema = z.object({
   password: z.string(),
 })
 
-export function serializeUser(user: any) {
+export function serializeUser(user: User) {
   return { id: user.id, name: user.name, email: user.email, role: user.role }
 }
 

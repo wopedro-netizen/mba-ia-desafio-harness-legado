@@ -53,11 +53,13 @@ class FakeTicketRepository implements TicketRepository {
   }
 }
 
+type FakeReply = { id: string; ticketId: string; authorId: string; body: string; createdAt: Date; author: { id: string; name: string; role: 'agent' } }
+
 class FakeReplyRepository implements ReplyRepository {
-  items: any[] = []
+  items: FakeReply[] = []
 
   async create(data: { ticketId: string; authorId: string; body: string }) {
-    const reply = { id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date() }
+    const reply: FakeReply = { id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date(), author: { id: data.authorId, name: 'Atendente', role: 'agent' } }
     this.items.push(reply)
     return reply
   }
@@ -70,8 +72,9 @@ const otherAgent: CurrentUser = { id: 'a2', role: 'agent' }
 const admin: CurrentUser = { id: 'adm', role: 'admin' }
 
 async function expectHttpError(promise: Promise<unknown>, status: number, code: string) {
-  const err: any = await promise.catch((e) => e)
+  const err: unknown = await promise.catch((e: unknown) => e)
   expect(err).toBeInstanceOf(HttpError)
+  if (!(err instanceof HttpError)) throw err
   expect(err.status).toBe(status)
   expect(err.code).toBe(code)
 }

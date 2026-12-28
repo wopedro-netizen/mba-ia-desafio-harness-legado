@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { AttachmentService } from './attachment-service'
 import { TicketService } from './ticket-service'
+import type { CurrentUser } from '../domain/ticket'
+import type { NewAttachment } from '../repositories/attachment-repository'
 
-function fakeTicketService(ticket: any) {
+function fakeTicketService(ticket: { id: string; customerId: string }) {
   return {
-    getById: async (user: any, id: string) => {
+    getById: async (user: CurrentUser, id: string) => {
       if (id !== ticket.id || (user.role === 'customer' && user.id !== ticket.customerId)) {
         const { DomainError } = await import('../domain/errors')
         throw new DomainError(404, 'not_found', 'Chamado não encontrado')
@@ -15,7 +17,7 @@ function fakeTicketService(ticket: any) {
 }
 
 const fakeAttachments = {
-  create: async (data: any) => ({ id: 'att1', createdAt: new Date(), ...data }),
+  create: async (data: NewAttachment) => ({ id: 'att1', createdAt: new Date(), ...data }),
   findById: async () => null,
 }
 

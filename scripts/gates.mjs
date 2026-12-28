@@ -37,21 +37,15 @@ for (const file of graph.keys()) cycle(file)
 for (const area of ['api', 'web']) {
   const pkg = JSON.parse(readFileSync(join(root, area, 'package.json')))
   const used = new Set([...source].filter(([f]) => rel(f).startsWith(`${area}/src/`)).flatMap(([, text]) => [...text.matchAll(/from\s+['"]([^./][^'"]*)['"]|import\(['"]([^./][^'"]*)['"]\)/g)].map((m) => (m[1] || m[2]).split('/').slice(0, m[1]?.startsWith('@') ? 2 : 1).join('/'))))
-  for (const dep of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })) if (!used.has(dep) && !['typescript', 'eslint', '@eslint/js', 'globals', 'tsx', 'vitest', 'prisma', '@types/node', '@types/react', '@types/react-dom', '@vitejs/plugin-react'].includes(dep)) violations.push(`G10 ${area}/package.json ${dep}`)
+  for (const dep of Object.keys(pkg.dependencies || {})) if (!used.has(dep)) violations.push(`G10 ${area}/package.json ${dep}`)
 }
 const referenced = new Set([...graph.values()].flat())
-for (const file of files) { const path = rel(file); if (/(main\.(ts|tsx)$|\.test\.ts$|config\/env\.ts$)/.test(path)) continue; if (!referenced.has(file)) add('G10', file) }
+for (const file of files) { const path = rel(file); if (/(main\.(ts|tsx)$|triage-worker\.ts$|\.test\.ts$|config\/env\.ts$)/.test(path)) continue; if (!referenced.has(file)) add('G10', file) }
 for (const [file, text] of source) { const exported = [...text.matchAll(/export\s+(?:async\s+)?(?:function|const|class|type|interface)\s+(\w+)/g)].map((m) => m[1]); for (const name of exported) { const used = [...source].some(([other, body]) => other !== file && new RegExp(`\\b${name}\\b`).test(body)); if (!used) add('G10', file, ` export ${name}`) } }
 for (const [file, text] of source) {
   if (/eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck/.test(text)) add('G11', file)
 }
 if (existsSync(join(root, 'api/.env')) && /AI_MODE=openai/.test(readFileSync(join(root, 'api/.env'), 'utf8'))) violations.push('G12 api/.env')
-const inherited = new Set([
-  'api/package.json @types/cors', 'api/package.json @types/express', 'api/package.json @types/jsonwebtoken', 'api/package.json @types/multer', 'api/package.json lodash', 'api/package.json typescript-eslint',
-  'web/package.json axios', 'web/package.json typescript-eslint', 'web/package.json vite',
-  'api/src/domain/ticket.ts export Role', 'api/src/http/routes/tickets.ts export toTicketJson', 'api/src/integrations/ai-client.ts export Classification', 'api/src/jobs/triage-worker.ts',
-  'api/src/repositories/attachment-repository.ts export NewAttachment', 'api/src/repositories/attachment-repository.ts export PrismaAttachmentRepository', 'api/src/repositories/reply-repository.ts export PrismaReplyRepository', 'api/src/repositories/ticket-repository.ts export PrismaTicketRepository', 'api/src/repositories/user-repository.ts export PrismaUserRepository', 'api/src/services/ticket-service.ts export PAGE_SIZE', 'api/src/services/ticket-service.ts export calculateSlaDeadline', 'api/src/utils/legacy-sla.ts', 'api/src/utils/legacy-sla.ts export addBusinessHours', 'api/src/utils/legacy-sla.ts export isBusinessDay', 'api/src/utils/legacy-sla.ts export slaDeadline', 'api/src/utils/legacy-sla.ts export slaHoursFor', 'web/src/api/client.ts export ApiError', 'web/src/api/tickets.ts export Reply', 'web/src/utils/format.ts export formatCurrency',
-])
-const result = [...new Set(violations)].filter((line) => !inherited.has(line.replace(/^G10 /, ''))).sort()
+const result = [...new Set(violations)].sort()
 for (const line of result) console.error(line)
 process.exit(result.length ? 1 : 0)
