@@ -4,8 +4,8 @@ import bcrypt from 'bcryptjs'
 const prisma = new PrismaClient()
 
 async function main() {
-  const admin = await prisma.user.create({
-    data: {
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@balcao.dev' }, update: {}, create: {
       name: 'Admin',
       email: 'admin@balcao.dev',
       passwordHash: await bcrypt.hash('Admin@123', 10),
@@ -13,8 +13,8 @@ async function main() {
     },
   })
 
-  const agent = await prisma.user.create({
-    data: {
+  const agent = await prisma.user.upsert({
+    where: { email: 'agente@balcao.dev' }, update: {}, create: {
       name: 'Ana Atendente',
       email: 'agente@balcao.dev',
       passwordHash: await bcrypt.hash('Agente@123', 10),
@@ -22,8 +22,8 @@ async function main() {
     },
   })
 
-  const customer = await prisma.user.create({
-    data: {
+  const customer = await prisma.user.upsert({
+    where: { email: 'cliente@balcao.dev' }, update: {}, create: {
       name: 'Carlos Cliente',
       email: 'cliente@balcao.dev',
       passwordHash: await bcrypt.hash('Cliente@123', 10),
@@ -31,6 +31,7 @@ async function main() {
     },
   })
 
+  if (await prisma.ticket.count() === 0) {
   await prisma.ticket.create({
     data: {
       title: 'Não consigo emitir a segunda via do boleto',
@@ -73,6 +74,7 @@ async function main() {
       },
     },
   })
+  }
 
   console.log(`seed ok: ${admin.email}, ${agent.email}, ${customer.email}`)
 }

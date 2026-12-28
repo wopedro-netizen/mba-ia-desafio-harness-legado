@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { prisma } from '../../repositories/prisma'
+import { prisma } from '../../services/runtime'
 
 const router = Router()
 

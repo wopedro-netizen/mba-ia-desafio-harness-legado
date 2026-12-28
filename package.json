@@ -1,0 +1,10 @@
+{
+  "name": "balcao-harness",
+  "private": true,
+  "scripts": {
+    "up": "bash scripts/up.sh",
+    "down": "bash scripts/down.sh",
+    "gates": "node scripts/gates.mjs",
+    "gates:fast": "node scripts/gates.mjs --fast"
+  }
+}
