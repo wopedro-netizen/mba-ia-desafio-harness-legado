@@ -5,7 +5,7 @@ Central de chamados com API Express/Prisma/Postgres, worker de triagem e front R
 ## Pré-requisitos
 
 - Node.js LTS (para os comandos do harness e a suíte caixa-preta)
-- Docker Compose; Podman Compose é aceito para desenvolvimento local
+- Docker Compose (ambiente oficial); Podman Compose é aceito para desenvolvimento local
 - Git
 
 No Windows, use uma VM Podman/Docker funcional. O projeto é executado em containers Linux.
@@ -18,7 +18,7 @@ Em um clone limpo:
 npm run up
 ```
 
-O comando constrói as imagens, escolhe portas livres para esta cópia, sobe Postgres/API/worker/front, aplica migrations, executa a seed idempotente e ativa o hook Git. Ao terminar, informa API, front, banco e diretório de anexos.
+O comando instala as dependências usadas pelos gates quando necessário, constrói as imagens, escolhe portas livres para esta cópia, sobe Postgres/API/worker/front, aplica migrations, executa a seed idempotente e ativa o hook Git. Ao terminar, informa API, front, banco e diretório de anexos.
 
 Pode rodar novamente sem derrubar antes. Para encerrar somente os recursos desta cópia:
 
@@ -52,7 +52,6 @@ A IA usa modo fake por padrão e não exige chave. O worker permanece separado d
 
 ```bash
 npm run gates
-podman run --rm balcao-api:local npm test
 ```
 
 `npm run gates` acumula falhas e termina com uma linha por violação. O hook pre-commit executa a versão rápida dos gates. A suíte caixa-preta testa a API em execução:
@@ -60,7 +59,15 @@ podman run --rm balcao-api:local npm test
 ```bash
 cd blackbox
 npm ci
+# Linux/macOS
 API_URL=<endereco-da-api> npm test
+```
+
+No PowerShell, use:
+
+```powershell
+$env:API_URL = '<endereco-da-api>'
+npm test
 ```
 
 O kit de avaliação dos gates pode ser executado em Linux/macOS:

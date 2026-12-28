@@ -5,6 +5,7 @@ import net from 'node:net'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
+const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const stateDir = join(root, '.harness')
 const stateFile = join(stateDir, 'state.json')
 const project = `balcao-${createHash('sha256').update(root).digest('hex').slice(0, 10)}`
@@ -17,6 +18,13 @@ const command = docker ? 'docker' : existsSync(podmanCompose) ? podmanCompose : 
 const prefix = docker ? ['compose'] : ['--in-pod=false']
 const env = { ...process.env, API_PORT: String(state.apiPort), WEB_PORT: String(state.webPort), DB_PORT: String(state.dbPort) }
 const compose = (args) => { const result = spawnSync(command, [...prefix, '-p', project, '-f', 'docker-compose.yml', ...args], { cwd: root, env, stdio: 'inherit', shell: process.platform === 'win32' }); if (result.status !== 0) process.exit(result.status ?? 1) }
+for (const folder of ['.', 'api', 'web']) {
+  const cwd = join(root, folder)
+  if (!existsSync(join(cwd, 'node_modules'))) {
+    const result = spawnSync(npm, ['ci'], { cwd, stdio: 'inherit', shell: process.platform === 'win32' })
+    if (result.status !== 0) process.exit(result.status ?? 1)
+  }
+}
 compose(['up', '-d', '--build'])
 compose(['exec', '-T', 'api', 'npx', 'prisma', 'migrate', 'deploy'])
 compose(['exec', '-T', 'api', 'npx', 'tsx', 'prisma/seed.ts'])
