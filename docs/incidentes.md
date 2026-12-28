@@ -2,6 +2,6 @@
 
 | Incidente | Proteção adicionada | Commit |
 |---|---|---|
-| Configuração fora da camada correta. | G5 e config centralizada. | pendente |
+| Configuração fora da camada correta. | G5 e config centralizada. | fd88c7637dabedc954a2454cd2737029fa060be3 |
 | Rotas falavam com persistência. | G4 e composição em serviços. | pendente |
 | Seed falhava na segunda subida. | Upsert e seed idempotente. | pendente |
