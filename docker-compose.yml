@@ -9,6 +9,41 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+  api:
+    image: balcao-api:local
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://balcao:balcao@db:5432/balcao
+      PORT: 4000
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-5173}
+      UPLOAD_DIR: /uploads
+      AI_MODE: fake
+      JWT_SECRET: dev-secret
+    ports:
+      - "${API_PORT:-4000}:4000"
+    volumes:
+      - ./uploads:/uploads
+    depends_on:
+      - db
+  worker:
+    image: balcao-api:local
+    build: ./api
+    command: npx tsx src/jobs/triage-worker.ts
+    environment:
+      DATABASE_URL: postgresql://balcao:balcao@db:5432/balcao
+      AI_MODE: fake
+      TRIAGE_INTERVAL_MS: 2000
+    depends_on:
+      - db
+  web:
+    image: balcao-web:local
+    build: ./web
+    environment:
+      VITE_API_URL: http://localhost:${API_PORT:-4000}
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    depends_on:
+      - api
 
 volumes:
   pgdata:

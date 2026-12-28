@@ -2,7 +2,7 @@
 
 ## Como rodar
 
-Pré-requisitos: Node LTS, Docker Compose (ou Podman Compose localmente), Git e Bash.
+Pré-requisitos: Node LTS, Docker Compose (ou Podman Compose localmente) e Git.
 
 ```bash
 npm run up
